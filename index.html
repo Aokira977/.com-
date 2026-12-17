@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AOKIRA TRACKING — Advanced AI Motion, Geometry & Algorithm Laboratory" />
+  <title>AOKIRA TRACKING — Motion, Geometry & AI Laboratory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============================= -->
+  <!-- BACKGROUND GEOMETRY CANVAS     -->
+  <!-- ============================= -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="scan-line-overlay" aria-hidden="true"></div>
+
+  <!-- ============================= -->
+  <!-- LOADING SCREEN                 -->
+  <!-- ============================= -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loader-core">
+      <div class="loader-ring ring-outer"></div>
+      <div class="loader-ring ring-mid"></div>
+      <div class="loader-ring ring-inner"></div>
+      <div class="loader-brand">
+        <span class="loader-logo">AOKIRA</span>
+        <span class="loader-sub">TRACKING</span>
+      </div>
+    </div>
+    <p class="loader-tagline">GEOMETRY &times; MOTION &times; INTELLIGENCE</p>
+    <div class="loader-status-box">
+      <div id="loader-status-text" class="loader-status-text">INITIALIZING GEOMETRY ENGINE...</div>
+      <div class="loader-progress-track">
+        <div id="loader-progress-bar" class="loader-progress-bar"></div>
+      </div>
+      <div id="loader-percent" class="loader-percent">0%</div>
+    </div>
+    <p class="loader-meta">DEVELOPER: AOKIRA / FIRMANSYAH &bull; SIMULATION MODE</p>
+  </div>
+
+  <!-- ============================= -->
+  <!-- MAIN APPLICATION SHELL         -->
+  <!-- ============================= -->
+  <div id="app-shell" class="app-shell">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-brand">
+        <button id="sidebar-collapse-btn" class="icon-btn" type="button" title="Toggle Sidebar" aria-label="Toggle Sidebar">&#9776;</button>
+        <div class="brand-text">
+          <span class="brand-title">AOKIRA</span>
+          <span class="brand-subtitle">TRACKING</span>
+        </div>
+      </div>
+
+      <div class="sidebar-search">
+        <input id="global-search-input" type="search" placeholder="Cari modul... (Ctrl+K)" aria-label="Global Search" autocomplete="off" />
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" type="button" data-view="dashboard">
+          <span class="nav-icon">&#9638;</span><span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-view="hand-tracking">
+          <span class="nav-icon">&#9995;</span><span class="nav-label">Hand Tracking</span>
+        </button>
+        <button class="nav-item" type="button" data-view="handwriting">
+          <span class="nav-icon">&#9998;</span><span class="nav-label">Handwriting</span>
+        </button>
+        <button class="nav-item" type="button" data-view="lip-motion">
+          <span class="nav-icon">&#9673;</span><span class="nav-label">Lip Motion</span>
+        </button>
+        <button class="nav-item" type="button" data-view="pin-lab">
+          <span class="nav-icon">&#9635;</span><span class="nav-label">Synthetic PIN Lab</span>
+        </button>
+        <button class="nav-item" type="button" data-view="object-motion">
+          <span class="nav-icon">&#9633;</span><span class="nav-label">Object Motion</span>
+        </button>
+        <button class="nav-item" type="button" data-view="dice-lab">
+          <span class="nav-icon">&#9861;</span><span class="nav-label">Dice Lab</span>
+        </button>
+        <button class="nav-item" type="button" data-view="audio-lab">
+          <span class="nav-icon">&#9835;</span><span class="nav-label">Voice &amp; Audio</span>
+        </button>
+        <button class="nav-item" type="button" data-view="chess-lab">
+          <span class="nav-icon">&#9822;</span><span class="nav-label">Chess Motion</span>
+        </button>
+        <button class="nav-item" type="button" data-view="prediction-lab">
+          <span class="nav-icon">&#10227;</span><span class="nav-label">Prediction Lab</span>
+        </button>
+        <button class="nav-item" type="button" data-view="geometry-engine">
+          <span class="nav-icon">&#9651;</span><span class="nav-label">Geometry Engine</span>
+        </button>
+        <button class="nav-item" type="button" data-view="algorithm-lab">
+          <span class="nav-icon">&#8801;</span><span class="nav-label">Algorithm Lab</span>
+        </button>
+        <button class="nav-item" type="button" data-view="ai-reconstruction">
+          <span class="nav-icon">&#10022;</span><span class="nav-label">AI Reconstruction</span>
+        </button>
+        <button class="nav-item" type="button" data-view="history">
+          <span class="nav-icon">&#9719;</span><span class="nav-label">Analysis History</span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings">
+          <span class="nav-icon">&#9881;</span><span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge" id="privacy-indicator">
+          <span class="status-dot dot-sim"></span>
+          <span id="privacy-label">LOCAL SIMULATION</span>
+        </div>
+        <div class="dev-credit">AOKIRA / FIRMANSYAH</div>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="main-column">
+      <!-- TOP BAR -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Open Navigation">&#9776;</button>
+          <div class="topbar-title-group">
+            <span class="topbar-brand">AOKIRA TRACKING</span>
+            <span class="topbar-view-name" id="active-view-label">DASHBOARD</span>
+          </div>
+        </div>
+
+        <div class="topbar-status-strip">
+          <div class="status-chip" title="System Status">
+            <span class="status-dot dot-online" id="dot-system"></span>
+            <span class="chip-label">SYS</span>
+            <strong id="status-system">ONLINE</strong>
+          </div>
+          <div class="status-chip" title="Engine Mode">
+            <span class="status-dot dot-sim" id="dot-mode"></span>
+            <span class="chip-label">MODE</span>
+            <strong id="status-mode">SIMULATION</strong>
+          </div>
+          <div class="status-chip" title="AI Engine Status">
+            <span class="status-dot dot-ready" id="dot-ai"></span>
+            <span class="chip-label">AI</span>
+            <strong id="status-ai">READY</strong>
+          </div>
+          <div class="status-chip hide-sm" title="Camera Status">
+            <span class="status-dot dot-ready" id="dot-cam"></span>
+            <span class="chip-label">CAM</span>
+            <strong id="status-cam">READY</strong>
+          </div>
+          <div class="status-chip hide-sm" title="Microphone Status">
+            <span class="status-dot dot-ready" id="dot-mic"></span>
+            <span class="chip-label">MIC</span>
+            <strong id="status-mic">READY</strong>
+          </div>
+        </div>
+
+        <div class="topbar-metrics">
+          <div class="metric-pill"><span>FPS</span><strong id="topbar-fps">0</strong></div>
+          <div class="metric-pill"><span>PROC</span><strong id="topbar-proc">0.0ms</strong></div>
+          <div class="metric-pill"><span>FRM</span><strong id="topbar-frame">000</strong></div>
+          <button id="open-palette-btn" class="icon-btn" type="button" title="Command Palette (Ctrl+K)" aria-label="Command Palette">&#8984;K</button>
+          <button id="topbar-settings-btn" class="icon-btn" type="button" title="Settings" aria-label="Open Settings">&#9881;</button>
+        </div>
+      </header>
+
+      <!-- GLOBAL ALERT / ERROR BANNER -->
+      <div id="global-alert" class="global-alert hidden" role="alert">
+        <span id="global-alert-text">AI ENGINE NOT CONNECTED &mdash; RUNNING SIMULATION MODE.</span>
+        <button id="global-alert-close" class="icon-btn" type="button" aria-label="Close alert">&times;</button>
+      </div>
+
+      <!-- WORKSPACE CONTAINER -->
+      <main id="workspace" class="workspace">
+
+        <!-- ================================= -->
+        <!-- 01. DASHBOARD WORKSPACE           -->
+        <!-- ================================= -->
+        <section id="view-dashboard" class="workspace-view active" data-title="DASHBOARD">
+          <div class="view-header">
+            <div>
+              <h1>SYSTEM OVERVIEW</h1>
+              <p class="view-subtitle">GEOMETRY &times; MATHEMATICS &times; COMPUTER VISION &times; MOTION TRACKING &times; ALGORITHM &times; AI</p>
+            </div>
+            <div class="header-actions">
+              <span class="mode-badge">LOCAL SIMULATION ENGINE</span>
+              <button class="btn btn-primary" type="button" id="dash-start-all">SIMULATE</button>
+              <button class="btn btn-outline" type="button" id="dash-open-ai">AI PIPELINE</button>
+            </div>
+          </div>
+
+          <!-- 8 OVERVIEW CARDS -->
+          <div class="kpi-grid">
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Frames Processed</span>
+              <strong class="kpi-value" id="kpi-frames">0</strong>
+              <span class="kpi-meta">Live frame buffer</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Objects Tracked</span>
+              <strong class="kpi-value" id="kpi-objects">0</strong>
+              <span class="kpi-meta">Active entities</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Hands Detected</span>
+              <strong class="kpi-value" id="kpi-hands">0</strong>
+              <span class="kpi-meta">21-landmark rig</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Motion Events</span>
+              <strong class="kpi-value" id="kpi-events">0</strong>
+              <span class="kpi-meta">Threshold triggers</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Audio Samples</span>
+              <strong class="kpi-value" id="kpi-audio">0</strong>
+              <span class="kpi-meta">Web Audio buffer</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">AI Analyses</span>
+              <strong class="kpi-value" id="kpi-ai">0</strong>
+              <span class="kpi-meta">Simulation adapter</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Average Confidence</span>
+              <strong class="kpi-value" id="kpi-confidence">0.0%</strong>
+              <span class="kpi-meta">Model stability</span>
+            </article>
+            <article class="glass-card kpi-card">
+              <span class="kpi-label">Processing Time</span>
+              <strong class="kpi-value" id="kpi-proctime">0.0 ms</strong>
+              <span class="kpi-meta">Per frame latency</span>
+            </article>
+          </div>
+
+          <!-- LIVE ANALYSIS CANVAS -->
+          <div class="dashboard-main-grid">
+            <article class="glass-card span-2">
+              <div class="card-header">
+                <h2>LIVE TRACKING VIEW</h2>
+                <div class="card-header-meta">
+                  <span id="live-frame-badge">FRAME 000 / 240</span>
+                  <span id="live-anomaly-badge" class="badge badge-normal">NORMAL</span>
+                </div>
+              </div>
+              <div class="canvas-stage tall-stage">
+                <canvas id="live-tracking-canvas" width="960" height="440"></canvas>
+                <div class="canvas-hud-overlay">
+                  <span id="live-hud-coords">X: 0.000 | Y: 0.000</span>
+                  <span id="live-hud-conf">CONF: 0.0%</span>
+                </div>
+              </div>
+              <div class="control-bar">
+                <button class="btn btn-primary" type="button" id="live-play-btn">PLAY</button>
+                <button class="btn" type="button" id="live-pause-btn">PAUSE</button>
+                <button class="btn" type="button" id="live-reset-btn">RESET</button>
+                <button class="btn" type="button" id="live-step-btn">STEP FRAME</button>
+                <button class="btn btn-danger-outline" type="button" id="live-record-btn">RECORD</button>
+                <button class="btn btn-accent" type="button" id="live-simulate-btn">SIMULATE</button>
+                <button class="btn btn-ghost" type="button" id="live-clear-btn">CLEAR</button>
+                <select id="live-speed-select" class="ctrl-select" aria-label="Playback Speed">
+                  <option value="0.25">0.25&times;</option>
+                  <option value="0.5">0.5&times;</option>
+                  <option value="1" selected>1&times;</option>
+                  <option value="2">2&times;</option>
+                  <option value="4">4&times;</option>
+                </select>
+              </div>
+            </article>
+
+            <!-- SYSTEM TERMINAL -->
+            <article class="glass-card terminal-card">
+              <div class="card-header">
+                <h2>SYSTEM TERMINAL</h2>
+                <button class="btn btn-sm btn-ghost" type="button" id="terminal-clear-btn">CLEAR</button>
+              </div>
+              <div id="system-terminal" class="system-terminal" role="log" aria-live="polite"></div>
+              <div class="terminal-footer">
+                <span>AI ADAPTER: <strong>WAITING</strong></span>
+                <span id="terminal-clock">00:00:00</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- MOTION TIMELINE + CONFIDENCE MAP -->
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>MOTION TIMELINE</h2>
+                <span class="badge badge-info">CLICK EVENT TO JUMP</span>
+              </div>
+              <div class="timeline-ruler">
+                <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span>
+              </div>
+              <div id="motion-timeline-track" class="motion-timeline-track"></div>
+              <div id="motion-timeline-legend" class="timeline-legend">
+                <span><i class="ev-dot ev-hand"></i>Hand detected</span>
+                <span><i class="ev-dot ev-finger"></i>Finger movement</span>
+                <span><i class="ev-dot ev-mouth"></i>Mouth movement</span>
+                <span><i class="ev-dot ev-object"></i>Object detected</span>
+                <span><i class="ev-dot ev-audio"></i>Audio detected</span>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>CONFIDENCE MAP</h2>
+                <span id="conf-map-avg" class="card-header-meta">AVG: 0.0%</span>
+              </div>
+              <div class="canvas-stage compact-stage">
+                <canvas id="confidence-map-canvas" width="520" height="190"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- BEFORE / AFTER ENGINE -->
+          <article class="glass-card">
+            <div class="card-header">
+              <h2>BEFORE / AFTER ENGINE</h2>
+              <span class="badge badge-sim">DRAG SLIDER TO COMPARE</span>
+            </div>
+            <div class="compare-wrapper" id="dash-compare-wrapper">
+              <canvas id="compare-before-canvas" class="compare-layer" width="960" height="320"></canvas>
+              <div class="compare-after-mask" id="compare-after-mask">
+                <canvas id="compare-after-canvas" class="compare-layer" width="960" height="320"></canvas>
+              </div>
+              <div class="compare-divider" id="compare-divider">
+                <span class="compare-handle">&#9664; &#9654;</span>
+              </div>
+              <span class="compare-tag tag-left">BEFORE</span>
+              <span class="compare-tag tag-right">AFTER</span>
+            </div>
+            <div class="compare-slider-row">
+              <span>BEFORE</span>
+              <input id="compare-range" type="range" min="0" max="100" value="50" aria-label="Before and After Comparison Slider" />
+              <span>AFTER</span>
+            </div>
+          </article>
+
+          <!-- QUICK DATA TABLE -->
+          <article class="glass-card">
+            <div class="card-header">
+              <h2>TRACKING DATA TABLE</h2>
+              <div class="table-actions">
+                <input id="data-table-search" type="search" class="ctrl-input" placeholder="Search frame/event..." aria-label="Search Tracking Data" />
+                <button class="btn btn-sm" type="button" id="export-csv-btn">EXPORT CSV</button>
+                <button class="btn btn-sm" type="button" id="export-json-btn">EXPORT JSON</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="tracking-data-table">
+                <thead>
+                  <tr>
+                    <th data-sort="frame">FRAME</th>
+                    <th data-sort="time">TIME</th>
+                    <th data-sort="x">X</th>
+                    <th data-sort="y">Y</th>
+                    <th data-sort="velocity">VELOCITY</th>
+                    <th data-sort="acceleration">ACCELERATION</th>
+                    <th data-sort="angle">ANGLE</th>
+                    <th data-sort="confidence">CONFIDENCE</th>
+                    <th data-sort="event">EVENT</th>
+                  </tr>
+                </thead>
+                <tbody id="tracking-data-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 02. HAND TRACKING LAB             -->
+        <!-- ================================= -->
+        <section id="view-hand-tracking" class="workspace-view" data-title="HAND TRACKING">
+          <div class="view-header">
+            <div>
+              <h1>HAND MOTION INTELLIGENCE</h1>
+              <p class="view-subtitle">21-Landmark Skeleton Rig &bull; Kinematics Mathematics &bull; Real-Time Vector Analysis</p>
+            </div>
+            <div class="header-actions">
+              <span class="badge badge-sim">SIMULATION MODE</span>
+            </div>
+          </div>
+
+          <!-- VIDEO UPLOAD SYSTEM -->
+          <article class="glass-card upload-card">
+            <div class="dropzone" data-upload-target="hand">
+              <input type="file" id="hand-video-input" accept="video/mp4,video/webm,video/quicktime" hidden />
+              <div class="dropzone-icon">&#8679;</div>
+              <p class="dropzone-title">DROP VIDEO HERE</p>
+              <p class="dropzone-sub">MP4 &bull; WEBM &bull; MOV</p>
+              <button class="btn btn-primary" type="button" data-select-file="hand-video-input">SELECT VIDEO</button>
+            </div>
+            <div id="hand-video-meta" class="media-meta hidden"></div>
+          </article>
+
+          <!-- PIPELINE STRIP -->
+          <div class="pipeline-strip">
+            <span class="pipe-step active">ORIGINAL VIDEO</span>
+            <span class="pipe-arrow">&rarr;</span>
+            <span class="pipe-step active">ANALYSIS</span>
+            <span class="pipe-arrow">&rarr;</span>
+            <span class="pipe-step active">TRACKED VIDEO</span>
+          </div>
+
+          <div class="lab-split-grid">
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>21-LANDMARK HAND SKELETON</h2>
+                <span id="hand-frame-info" class="card-header-meta">FRAME 001 / 240</span>
+              </div>
+              <div class="canvas-stage tall-stage">
+                <video id="hand-source-video" class="hidden-media" muted playsinline></video>
+                <canvas id="hand-tracking-canvas" width="760" height="440"></canvas>
+              </div>
+              <!-- FRAME ANALYZER -->
+              <div class="frame-analyzer" data-analyzer="hand">
+                <div class="analyzer-meta">
+                  <span id="hand-fa-frame">FRAME 001 / 240</span>
+                  <span>Time: <strong id="hand-fa-time">00:00.00</strong></span>
+                  <span>FPS: <strong id="hand-fa-fps">30</strong></span>
+                  <span>Resolution: <strong id="hand-fa-res">1920 &times; 1080</strong></span>
+                </div>
+                <input id="hand-frame-slider" type="range" min="1" max="240" value="1" class="frame-slider" aria-label="Hand Frame Slider" />
+                <div class="control-bar">
+                  <button class="btn" type="button" id="hand-prev-btn">PREV</button>
+                  <button class="btn btn-primary" type="button" id="hand-play-btn">PLAY</button>
+                  <button class="btn" type="button" id="hand-pause-btn">PAUSE</button>
+                  <button class="btn" type="button" id="hand-next-btn">NEXT</button>
+                  <button class="btn" type="button" id="hand-reset-btn">RESET</button>
+                  <button class="btn btn-accent" type="button" id="hand-sim-btn">SIMULATE</button>
+                  <button class="btn btn-ghost" type="button" id="hand-clear-btn">CLEAR</button>
+                  <select id="hand-speed-select" class="ctrl-select" aria-label="Hand Speed">
+                    <option value="0.25">0.25&times;</option>
+                    <option value="0.5">0.5&times;</option>
+                    <option value="1" selected>1&times;</option>
+                    <option value="2">2&times;</option>
+                    <option value="4">4&times;</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+
+            <!-- RIGHT PANEL: LANDMARK DATA & MATH -->
+            <div class="side-stack">
+              <article class="glass-card">
+                <div class="card-header">
+                  <h2>LANDMARK DATA</h2>
+                  <select id="hand-landmark-select" class="ctrl-select" aria-label="Select Landmark">
+                    <option value="0">0 — Wrist</option>
+                    <option value="4">4 — Thumb Tip</option>
+                    <option value="8" selected>8 — Index Tip</option>
+                    <option value="12">12 — Middle Tip</option>
+                    <option value="16">16 — Ring Tip</option>
+                    <option value="20">20 — Pinky Tip</option>
+                  </select>
+                </div>
+                <div class="stat-rows">
+                  <div class="stat-row"><span>X</span><strong id="lm-x">0.472</strong></div>
+                  <div class="stat-row"><span>Y</span><strong id="lm-y">0.381</strong></div>
+                  <div class="stat-row"><span>Z</span><strong id="lm-z">0.121</strong></div>
+                  <div class="stat-row"><span>Confidence</span><strong id="lm-conf">96.2%</strong></div>
+                </div>
+              </article>
+
+              <article class="glass-card">
+                <div class="card-header"><h2>HAND MOTION MATHEMATICS</h2></div>
+                <div class="formula-list">
+                  <div class="formula-item"><code>d = &radic;((x&sub2;-x&sub1;)&sup2; + (y&sub2;-y&sub1;)&sup2;)</code><strong id="hm-dist">0.000</strong></div>
+                  <div class="formula-item"><code>v = &Delta;d / &Delta;t</code><strong id="hm-vel">0.000 u/s</strong></div>
+                  <div class="formula-item"><code>a = &Delta;v / &Delta;t</code><strong id="hm-acc">0.000 u/s&sup2;</strong></div>
+                  <div class="formula-item"><code>&theta; = arccos((A&middot;B)/(|A||B|))</code><strong id="hm-angle">0.0&deg;</strong></div>
+                  <div class="formula-item"><span>Direction</span><strong id="hm-dir">0.0&deg;</strong></div>
+                  <div class="formula-item"><span>Movement Intensity</span><strong id="hm-intensity">LOW</strong></div>
+                </div>
+              </article>
+
+              <article class="glass-card">
+                <div class="card-header"><h2>REAL-TIME KINEMATICS</h2></div>
+                <div class="canvas-stage mini-stage">
+                  <canvas id="hand-math-chart" width="380" height="160"></canvas>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 03. HANDWRITING LAB               -->
+        <!-- ================================= -->
+        <section id="view-handwriting" class="workspace-view" data-title="HANDWRITING">
+          <div class="view-header">
+            <div>
+              <h1>MOTION &rarr; WRITING</h1>
+              <p class="view-subtitle">Gerakan Tangan &rarr; Landmark &rarr; Trajectory &rarr; Canvas Stroke &rarr; Text Simulation</p>
+            </div>
+            <div class="header-actions">
+              <span class="badge badge-sim">SIMULATION RESULT</span>
+            </div>
+          </div>
+
+          <div class="four-panel-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2>01 ORIGINAL</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="hw-original-canvas" width="420" height="240"></canvas>
+              </div>
+              <p class="panel-note">Video asli atau referensi gerakan pointer.</p>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>02 TRACKING</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="hw-tracking-canvas" width="420" height="240"></canvas>
+              </div>
+              <p class="panel-note">Proyeksi titik ujung jari &amp; skeleton tangan.</p>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>03 MOTION TRACE</h2></div>
+              <div class="canvas-stage med-stage drawable">
+                <canvas id="hw-trace-canvas" width="420" height="240"></canvas>
+              </div>
+              <p class="panel-note">Gambar langsung dengan mouse / sentuhan jari di area ini.</p>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>04 AI READING</h2><span class="badge badge-sim">SIMULATION</span></div>
+              <div class="ai-reading-box">
+                <div class="reading-output" id="hw-ai-output">AOKIRA</div>
+                <div class="stat-rows compact">
+                  <div class="stat-row"><span>Stroke Speed</span><strong id="hw-speed">0 px/s</strong></div>
+                  <div class="stat-row"><span>Pressure Sim</span><strong id="hw-pressure">0.50</strong></div>
+                  <div class="stat-row"><span>Total Points</span><strong id="hw-points">0</strong></div>
+                </div>
+                <p class="panel-note">Placeholder pembacaan AI. Akan terhubung saat API diaktifkan.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-card">
+            <div class="control-bar wrap-bar">
+              <label class="range-label">Thickness <input id="hw-thickness" type="range" min="1" max="12" value="3" /></label>
+              <label class="range-label">Smoothing <input id="hw-smoothing" type="range" min="1" max="10" value="4" /></label>
+              <button class="btn" type="button" id="hw-undo-btn">UNDO</button>
+              <button class="btn" type="button" id="hw-redo-btn">REDO</button>
+              <button class="btn btn-primary" type="button" id="hw-replay-btn">REPLAY</button>
+              <button class="btn btn-accent" type="button" id="hw-sim-btn">SIMULATE</button>
+              <button class="btn" type="button" id="hw-export-btn">EXPORT PNG</button>
+              <button class="btn btn-ghost" type="button" id="hw-clear-btn">CLEAR</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 04. LIP MOTION LAB                -->
+        <!-- ================================= -->
+        <section id="view-lip-motion" class="workspace-view" data-title="LIP MOTION">
+          <div class="view-header">
+            <div>
+              <h1>LIP MOTION INTELLIGENCE</h1>
+              <p class="view-subtitle">Speech Reconstruction &bull; Bounding Box &bull; Upper/Lower Lip Landmarks</p>
+            </div>
+            <span class="badge badge-sim">SIMULATION RESULT</span>
+          </div>
+
+          <article class="glass-card upload-card">
+            <div class="dropzone" data-upload-target="lip">
+              <input type="file" id="lip-video-input" accept="video/mp4,video/webm,video/quicktime" hidden />
+              <div class="dropzone-icon">&#8679;</div>
+              <p class="dropzone-title">DROP VIDEO HERE</p>
+              <p class="dropzone-sub">MP4 &bull; WEBM &bull; MOV</p>
+              <button class="btn btn-primary" type="button" data-select-file="lip-video-input">SELECT VIDEO</button>
+            </div>
+            <div id="lip-video-meta" class="media-meta hidden"></div>
+          </article>
+
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2>ORIGINAL VIDEO</h2></div>
+              <div class="canvas-stage med-stage">
+                <video id="lip-source-video" class="hidden-media" muted playsinline></video>
+                <canvas id="lip-original-canvas" width="520" height="280"></canvas>
+              </div>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>LIP TRACKING</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="lip-tracking-canvas" width="520" height="280"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2>LIP METRICS</h2></div>
+              <div class="stat-rows">
+                <div class="stat-row"><span>Mouth Width</span><strong id="lip-width">0.0 px</strong></div>
+                <div class="stat-row"><span>Mouth Height</span><strong id="lip-height">0.0 px</strong></div>
+                <div class="stat-row"><span>Aspect Ratio</span><strong id="lip-ratio">0.00</strong></div>
+                <div class="stat-row"><span>Opening</span><strong id="lip-opening">0%</strong></div>
+                <div class="stat-row"><span>Movement Speed</span><strong id="lip-speed">0.0 px/s</strong></div>
+                <div class="stat-row"><span>Movement Frequency</span><strong id="lip-freq">0.0 Hz</strong></div>
+                <div class="stat-row"><span>Confidence</span><strong id="lip-conf">0.0%</strong></div>
+              </div>
+              <div class="control-bar">
+                <button class="btn btn-primary" type="button" id="lip-play-btn">PLAY</button>
+                <button class="btn" type="button" id="lip-pause-btn">PAUSE</button>
+                <button class="btn" type="button" id="lip-reset-btn">RESET</button>
+                <select id="lip-phrase-select" class="ctrl-select" aria-label="Sample Phrase">
+                  <option value="HELLO">HELLO</option>
+                  <option value="AOKIRA">AOKIRA</option>
+                  <option value="TRACKING">TRACKING</option>
+                  <option value="MATHEMATICS">MATHEMATICS</option>
+                  <option value="COMPUTER VISION">COMPUTER VISION</option>
+                </select>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>SPEECH RECONSTRUCTION</h2>
+                <span class="badge badge-sim">SIMULATION RESULT</span>
+              </div>
+              <div class="vertical-pipeline" id="lip-pipeline">
+                <div class="vpipe-node active">VIDEO</div>
+                <div class="vpipe-node">LIP MOVEMENT</div>
+                <div class="vpipe-node">FEATURE EXTRACTION</div>
+                <div class="vpipe-node">PATTERN</div>
+                <div class="vpipe-node">AI INTERPRETATION</div>
+                <div class="vpipe-node">RESULT</div>
+              </div>
+              <div class="result-highlight">
+                <span>SIMULATION RESULT</span>
+                <strong id="lip-phrase-output">HELLO</strong>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 05. SYNTHETIC PIN LAB             -->
+        <!-- ================================= -->
+        <section id="view-pin-lab" class="workspace-view" data-title="SYNTHETIC PIN LAB">
+          <div class="view-header">
+            <div>
+              <h1>MOTION PATTERN LAB</h1>
+              <p class="view-subtitle">Synthetic PIN Testing Only &mdash; Tidak membaca password atau PIN asli seseorang.</p>
+            </div>
+            <span class="badge badge-warning">SYNTHETIC DATA ONLY</span>
+          </div>
+
+          <div class="lab-split-grid">
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>HAND-TO-KEYPAD TRAJECTORY</h2>
+                <span id="pin-display" class="pin-display">----</span>
+              </div>
+              <div class="pin-lab-inner">
+                <div class="keypad-grid" id="pin-keypad">
+                  <button class="keypad-btn" type="button" data-digit="1">1</button>
+                  <button class="keypad-btn" type="button" data-digit="2">2</button>
+                  <button class="keypad-btn" type="button" data-digit="3">3</button>
+                  <button class="keypad-btn" type="button" data-digit="4">4</button>
+                  <button class="keypad-btn" type="button" data-digit="5">5</button>
+                  <button class="keypad-btn" type="button" data-digit="6">6</button>
+                  <button class="keypad-btn" type="button" data-digit="7">7</button>
+                  <button class="keypad-btn" type="button" data-digit="8">8</button>
+                  <button class="keypad-btn" type="button" data-digit="9">9</button>
+                  <button class="keypad-btn keypad-action" type="button" id="pin-clear-btn">CLR</button>
+                  <button class="keypad-btn" type="button" data-digit="0">0</button>
+                  <button class="keypad-btn keypad-action" type="button" id="pin-run-btn">SIM</button>
+                </div>
+                <div class="canvas-stage med-stage">
+                  <canvas id="pin-trajectory-canvas" width="520" height="300"></canvas>
+                </div>
+              </div>
+            </article>
+
+            <div class="side-stack">
+              <article class="glass-card">
+                <div class="card-header"><h2>MOTION DATA LOG</h2></div>
+                <div id="pin-motion-log" class="pin-motion-log"></div>
+              </article>
+
+              <article class="glass-card">
+                <div class="card-header"><h2>PATTERN ANALYSIS</h2></div>
+                <div class="stat-rows compact">
+                  <div class="stat-row"><span>Distance Pattern</span><strong id="pin-dist-pat">0.0 px</strong></div>
+                  <div class="stat-row"><span>Timing Pattern</span><strong id="pin-time-pat">0 ms</strong></div>
+                  <div class="stat-row"><span>Direction Pattern</span><strong id="pin-dir-pat">&mdash;</strong></div>
+                  <div class="stat-row"><span>Trajectory Pattern</span><strong id="pin-traj-pat">LINEAR</strong></div>
+                  <div class="stat-row"><span>Confidence</span><strong id="pin-conf">0.0%</strong></div>
+                </div>
+                <div class="canvas-stage mini-stage">
+                  <canvas id="pin-prob-chart" width="380" height="150"></canvas>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 06. OBJECT MOTION LAB             -->
+        <!-- ================================= -->
+        <section id="view-object-motion" class="workspace-view" data-title="OBJECT MOTION">
+          <div class="view-header">
+            <div>
+              <h1>OBJECT MOTION INTELLIGENCE</h1>
+              <p class="view-subtitle">Bounding Box &bull; Center Point &bull; Velocity &bull; Acceleration &bull; Direction</p>
+            </div>
+            <span class="badge badge-sim">SIMULATION MODE</span>
+          </div>
+
+          <article class="glass-card upload-card">
+            <div class="dropzone" data-upload-target="object">
+              <input type="file" id="object-video-input" accept="video/mp4,video/webm,video/quicktime" hidden />
+              <div class="dropzone-icon">&#8679;</div>
+              <p class="dropzone-title">DROP VIDEO HERE</p>
+              <p class="dropzone-sub">MP4 &bull; WEBM &bull; MOV</p>
+              <button class="btn btn-primary" type="button" data-select-file="object-video-input">SELECT VIDEO</button>
+            </div>
+            <div id="object-video-meta" class="media-meta hidden"></div>
+          </article>
+
+          <div class="four-panel-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2>ORIGINAL</h2></div>
+              <div class="canvas-stage med-stage">
+                <video id="object-source-video" class="hidden-media" muted playsinline></video>
+                <canvas id="obj-original-canvas" width="420" height="240"></canvas>
+              </div>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>TRACKING</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="obj-tracking-canvas" width="420" height="240"></canvas>
+              </div>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>TRAJECTORY</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="obj-trajectory-canvas" width="420" height="240"></canvas>
+              </div>
+            </article>
+            <article class="glass-card">
+              <div class="card-header"><h2>ANALYSIS</h2></div>
+              <div class="stat-rows">
+                <div class="stat-row"><span>Speed</span><strong id="obj-speed">0.0 px/s</strong></div>
+                <div class="stat-row"><span>Acceleration</span><strong id="obj-acc">0.0 px/s&sup2;</strong></div>
+                <div class="stat-row"><span>Direction</span><strong id="obj-dir">0&deg;</strong></div>
+                <div class="stat-row"><span>Center Point</span><strong id="obj-center">(0, 0)</strong></div>
+                <div class="stat-row"><span>Confidence</span><strong id="obj-conf">0.0%</strong></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-card">
+            <div class="control-bar">
+              <button class="btn btn-primary" type="button" id="obj-play-btn">PLAY</button>
+              <button class="btn" type="button" id="obj-pause-btn">PAUSE</button>
+              <button class="btn" type="button" id="obj-reset-btn">RESET</button>
+              <button class="btn btn-accent" type="button" id="obj-sim-btn">RANDOMIZE</button>
+              <button class="btn btn-ghost" type="button" id="obj-clear-btn">CLEAR</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 07. DICE MOTION LAB               -->
+        <!-- ================================= -->
+        <section id="view-dice-lab" class="workspace-view" data-title="DICE LAB">
+          <div class="view-header">
+            <div>
+              <h1>DICE MOTION ANALYSIS</h1>
+              <p class="view-subtitle">3D Simulation &bull; Collision Physics &bull; Probability Distribution (Hidden Face = UNKNOWN)</p>
+            </div>
+            <span class="badge badge-warning">PROBABILITY SIMULATION</span>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2>ORIGINAL VIDEO</h2></div>
+              <div class="dropzone compact-dropzone" data-upload-target="dice">
+                <input type="file" id="dice-video-input" accept="video/mp4,video/webm,video/quicktime" hidden />
+                <p class="dropzone-title">DROP VIDEO HERE</p>
+                <button class="btn btn-sm btn-primary" type="button" data-select-file="dice-video-input">SELECT VIDEO</button>
+              </div>
+              <div class="canvas-stage med-stage">
+                <video id="dice-source-video" class="hidden-media" muted playsinline></video>
+                <canvas id="dice-trajectory-canvas" width="520" height="240"></canvas>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>3D SIMULATION STAGE</h2>
+                <span id="dice-face-result" class="badge badge-info">UNKNOWN</span>
+              </div>
+              <div class="dice-scene">
+                <div class="dice-cup" id="dice-cup"></div>
+                <div class="dice-3d" id="dice-cube">
+                  <div class="dice-face face-1"><span class="pip"></span></div>
+                  <div class="dice-face face-2"><span class="pip"></span><span class="pip"></span></div>
+                  <div class="dice-face face-3"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                  <div class="dice-face face-4"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                  <div class="dice-face face-5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                  <div class="dice-face face-6"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                </div>
+              </div>
+              <div class="stat-rows compact">
+                <div class="stat-row"><span>Velocity</span><strong id="dice-vel">0.0</strong></div>
+                <div class="stat-row"><span>Acceleration</span><strong id="dice-acc">0.0</strong></div>
+                <div class="stat-row"><span>Rotation</span><strong id="dice-rot">0&deg; / 0&deg;</strong></div>
+                <div class="stat-row"><span>Collisions</span><strong id="dice-col">0</strong></div>
+              </div>
+              <div class="control-bar">
+                <button class="btn btn-primary" type="button" id="dice-roll-btn">START</button>
+                <button class="btn" type="button" id="dice-unknown-btn">SET UNKNOWN</button>
+                <button class="btn" type="button" id="dice-reset-btn">RESET</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-card">
+            <div class="card-header"><h2>PROBABILITY DISTRIBUTION (FACE 1&ndash;6)</h2></div>
+            <div class="prob-bars" id="dice-prob-bars">
+              <div class="prob-row"><span>Face 1</span><div class="prob-track"><div class="prob-fill" id="dice-bar-1"></div></div><strong id="dice-pct-1">16.7%</strong></div>
+              <div class="prob-row"><span>Face 2</span><div class="prob-track"><div class="prob-fill" id="dice-bar-2"></div></div><strong id="dice-pct-2">16.7%</strong></div>
+              <div class="prob-row"><span>Face 3</span><div class="prob-track"><div class="prob-fill" id="dice-bar-3"></div></div><strong id="dice-pct-3">16.7%</strong></div>
+              <div class="prob-row"><span>Face 4</span><div class="prob-track"><div class="prob-fill" id="dice-bar-4"></div></div><strong id="dice-pct-4">16.7%</strong></div>
+              <div class="prob-row"><span>Face 5</span><div class="prob-track"><div class="prob-fill" id="dice-bar-5"></div></div><strong id="dice-pct-5">16.7%</strong></div>
+              <div class="prob-row"><span>Face 6</span><div class="prob-track"><div class="prob-fill" id="dice-bar-6"></div></div><strong id="dice-pct-6">16.7%</strong></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 08. VOICE & AUDIO LAB             -->
+        <!-- ================================= -->
+        <section id="view-audio-lab" class="workspace-view" data-title="VOICE & AUDIO">
+          <div class="view-header">
+            <div>
+              <h1>AUDIO SIGNAL INTELLIGENCE</h1>
+              <p class="view-subtitle">Web Audio API &bull; MediaRecorder &bull; Live Waveform &bull; Signal Features</p>
+            </div>
+            <span class="badge badge-sim">LOCAL PROCESSING</span>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="dropzone" data-upload-target="audio">
+                <input type="file" id="audio-file-input" accept="audio/*" hidden />
+                <div class="dropzone-icon">&#9835;</div>
+                <p class="dropzone-title">DROP AUDIO HERE</p>
+                <p class="dropzone-sub">WAV &bull; MP3 &bull; OGG &bull; WEBM</p>
+                <button class="btn btn-primary" type="button" data-select-file="audio-file-input">UPLOAD AUDIO</button>
+              </div>
+              <div class="control-bar">
+                <button class="btn btn-danger" type="button" id="audio-rec-btn">&#9679; RECORD</button>
+                <button class="btn" type="button" id="audio-stop-btn">&#9632; STOP</button>
+                <button class="btn btn-primary" type="button" id="audio-play-btn">&#9654; PLAY</button>
+                <button class="btn" type="button" id="audio-dl-btn">DOWNLOAD</button>
+                <button class="btn btn-ghost" type="button" id="audio-clear-btn">CLEAR</button>
+              </div>
+              <audio id="audio-player" controls class="audio-player"></audio>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>AUDIO METRICS</h2></div>
+              <div class="stat-rows">
+                <div class="stat-row"><span>Amplitude</span><strong id="aud-amp">0.000</strong></div>
+                <div class="stat-row"><span>Frequency</span><strong id="aud-freq">0 Hz</strong></div>
+                <div class="stat-row"><span>RMS</span><strong id="aud-rms">0.000</strong></div>
+                <div class="stat-row"><span>Peak</span><strong id="aud-peak">0.000</strong></div>
+                <div class="stat-row"><span>Zero Crossing Rate</span><strong id="aud-zcr">0.000</strong></div>
+                <div class="stat-row"><span>Duration</span><strong id="aud-dur">0.00 s</strong></div>
+                <div class="stat-row"><span>Silence</span><strong id="aud-silence">0%</strong></div>
+                <div class="stat-row"><span>Speech Segments</span><strong id="aud-seg">0</strong></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-card">
+            <div class="card-header"><h2>LIVE WAVEFORM</h2></div>
+            <div class="canvas-stage med-stage">
+              <canvas id="audio-waveform-canvas" width="960" height="220"></canvas>
+            </div>
+            <div class="pipeline-strip">
+              <span class="pipe-step active">WAVEFORM</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-step active">AUDIO ANALYSIS</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-step">TRANSCRIPTION PLACEHOLDER</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-step">AI INTERPRETATION</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 09. CHESS MOTION LAB              -->
+        <!-- ================================= -->
+        <section id="view-chess-lab" class="workspace-view" data-title="CHESS MOTION">
+          <div class="view-header">
+            <div>
+              <h1>CHESS MOTION INTELLIGENCE</h1>
+              <p class="view-subtitle">Interactive 8&times;8 Board &bull; Drag/Move Pieces &bull; Move Timeline &amp; Reconstruction</p>
+            </div>
+            <span class="badge badge-sim">SIMULATION MODE</span>
+          </div>
+
+          <div class="pipeline-strip">
+            <span class="pipe-step">VIDEO</span>
+            <span class="pipe-arrow">&rarr;</span>
+            <span class="pipe-step">BOARD DETECTION</span>
+            <span class="pipe-arrow">&rarr;</span>
+            <span class="pipe-step">PIECE TRACKING</span>
+            <span class="pipe-arrow">&rarr;</span>
+            <span class="pipe-step active">MOVE RECONSTRUCTION</span>
+            <span class="pipe-arrow">&rarr;</span>
+            <span class="pipe-step active">CHESSBOARD</span>
+          </div>
+
+          <div class="lab-split-grid">
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>INTERACTIVE BOARD (A&ndash;H, 1&ndash;8)</h2>
+                <div class="card-header-meta" id="chess-turn-badge">CLICK OR DRAG PIECE</div>
+              </div>
+              <div class="chess-board-wrap">
+                <div id="chess-board" class="chess-board" role="grid" aria-label="Chessboard"></div>
+              </div>
+              <div class="control-bar">
+                <button class="btn" type="button" id="chess-undo-btn">UNDO</button>
+                <button class="btn btn-primary" type="button" id="chess-replay-btn">REPLAY</button>
+                <button class="btn btn-accent" type="button" id="chess-sim-btn">SIMULATE MOVE</button>
+                <button class="btn btn-ghost" type="button" id="chess-reset-btn">RESET</button>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>MOVE TIMELINE</h2></div>
+              <ol id="chess-move-list" class="move-timeline-list"></ol>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 10. PREDICTION & INNOVATION LAB   -->
+        <!-- ================================= -->
+        <section id="view-prediction-lab" class="workspace-view" data-title="PREDICTION LAB">
+          <div class="view-header">
+            <div>
+              <h1>INNOVATION &amp; PREDICTION LAB</h1>
+              <p class="view-subtitle">Motion Fingerprint &bull; Trajectory Predictor &bull; Heatmap &bull; Vector Field &bull; Anomaly Detector &bull; Equations</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" type="button" id="pred-run-btn">RUN SIMULATION</button>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>#1 MOTION FINGERPRINT</h2>
+                <span class="badge badge-info">RADAR CHART</span>
+              </div>
+              <div class="canvas-stage med-stage">
+                <canvas id="fingerprint-radar-canvas" width="460" height="280"></canvas>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>#2 TRAJECTORY PREDICTOR</h2>
+                <span id="pred-error-badge" class="badge badge-sim">ERR: 0.0 px</span>
+              </div>
+              <div class="canvas-stage med-stage">
+                <canvas id="predictor-canvas" width="460" height="280"></canvas>
+              </div>
+              <div class="stat-rows compact">
+                <div class="stat-row"><span>Prediction Confidence</span><strong id="pred-conf">0.0%</strong></div>
+                <div class="stat-row"><span>Prediction Error</span><strong id="pred-err">0.0 px</strong></div>
+                <div class="stat-row"><span>Note</span><strong>Estimasi matematis ekstrapolasi</strong></div>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>#3 MOTION HEATMAP</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="heatmap-canvas" width="460" height="260"></canvas>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>#4 MOTION VECTOR FIELD</h2></div>
+              <div class="canvas-stage med-stage">
+                <canvas id="vector-field-canvas" width="460" height="260"></canvas>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header">
+                <h2>#5 ANOMALY DETECTOR</h2>
+                <span id="anomaly-status-badge" class="badge badge-normal">NORMAL</span>
+              </div>
+              <div class="stat-rows">
+                <div class="stat-row"><span>Sudden Acceleration</span><strong id="anom-acc">OK</strong></div>
+                <div class="stat-row"><span>Direction Change</span><strong id="anom-dir">OK</strong></div>
+                <div class="stat-row"><span>Abnormal Pause</span><strong id="anom-pause">OK</strong></div>
+                <div class="stat-row"><span>Trajectory Deviation</span><strong id="anom-dev">OK</strong></div>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>#10 MOTION EQUATION GENERATOR</h2></div>
+              <div class="equation-box">
+                <div class="eq-line"><span>Position</span><code id="eq-pos">x(t) = A &middot; sin(&omega;t + &phi;)</code></div>
+                <div class="eq-line"><span>Velocity</span><code id="eq-vel">v(t) = dx/dt = A&omega; &middot; cos(&omega;t + &phi;)</code></div>
+                <div class="eq-line"><span>Acceleration</span><code id="eq-acc">a(t) = dv/dt = -A&omega;&sup2; &middot; sin(&omega;t + &phi;)</code></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 11. GEOMETRY ENGINE               -->
+        <!-- ================================= -->
+        <section id="view-geometry-engine" class="workspace-view" data-title="GEOMETRY ENGINE">
+          <div class="view-header">
+            <div>
+              <h1>GEOMETRY ENGINE</h1>
+              <p class="view-subtitle">Trajectory &rarr; Points &rarr; Lines &rarr; Angles &rarr; Polygon &rarr; Geometric Model</p>
+            </div>
+          </div>
+
+          <div class="chip-tabs" id="geo-tool-tabs">
+            <button class="tab-chip active" type="button" data-geo="distance">Distance</button>
+            <button class="tab-chip" type="button" data-geo="angle">Angle</button>
+            <button class="tab-chip" type="button" data-geo="vector">Vector</button>
+            <button class="tab-chip" type="button" data-geo="triangle">Triangle</button>
+            <button class="tab-chip" type="button" data-geo="circle">Circle</button>
+            <button class="tab-chip" type="button" data-geo="polygon">Polygon</button>
+            <button class="tab-chip" type="button" data-geo="intersection">Intersection</button>
+            <button class="tab-chip" type="button" data-geo="trajectory">Trajectory</button>
+            <button class="tab-chip" type="button" data-geo="transform">Transform</button>
+          </div>
+
+          <div class="lab-split-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2 id="geo-canvas-title">GEOMETRY MODEL</h2></div>
+              <div class="canvas-stage tall-stage">
+                <canvas id="geometry-canvas" width="700" height="400"></canvas>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>PARAMETERS</h2></div>
+              <div class="param-controls">
+                <label>Param A <input id="geo-param-a" type="range" min="10" max="180" value="90" /><span id="geo-val-a">90</span></label>
+                <label>Param B <input id="geo-param-b" type="range" min="10" max="180" value="120" /><span id="geo-val-b">120</span></label>
+                <label>Angle / Sides <input id="geo-param-c" type="range" min="3" max="360" value="45" /><span id="geo-val-c">45</span></label>
+                <label>Rotation <input id="geo-param-rot" type="range" min="0" max="360" value="0" /><span id="geo-val-rot">0&deg;</span></label>
+              </div>
+              <div class="stat-rows" id="geo-results-panel">
+                <div class="stat-row"><span>Output 1</span><strong id="geo-out-1">0.00</strong></div>
+                <div class="stat-row"><span>Output 2</span><strong id="geo-out-2">0.00</strong></div>
+                <div class="stat-row"><span>Formula</span><strong id="geo-out-formula">d = &radic;(&Delta;x&sup2;+&Delta;y&sup2;)</strong></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 12. ALGORITHM LAB                 -->
+        <!-- ================================= -->
+        <section id="view-algorithm-lab" class="workspace-view" data-title="ALGORITHM LAB">
+          <div class="view-header">
+            <div>
+              <h1>ALGORITHM LAB</h1>
+              <p class="view-subtitle">INPUT &rarr; ALGORITHM &rarr; STEPS &rarr; RESULT</p>
+            </div>
+          </div>
+
+          <div class="chip-tabs" id="algo-tabs">
+            <button class="tab-chip active" type="button" data-algo="linear">Linear Search</button>
+            <button class="tab-chip" type="button" data-algo="binary">Binary Search</button>
+            <button class="tab-chip" type="button" data-algo="sorting">Sorting</button>
+            <button class="tab-chip" type="button" data-algo="nearest">Nearest Point</button>
+            <button class="tab-chip" type="button" data-algo="path">Path Tracking</button>
+            <button class="tab-chip" type="button" data-algo="trajectory">Trajectory Calc</button>
+          </div>
+
+          <article class="glass-card">
+            <div class="canvas-stage med-stage">
+              <canvas id="algorithm-canvas" width="900" height="280"></canvas>
+            </div>
+            <div class="control-bar">
+              <button class="btn btn-primary" type="button" id="algo-start-btn">START</button>
+              <button class="btn" type="button" id="algo-step-btn">STEP</button>
+              <button class="btn" type="button" id="algo-reset-btn">RESET</button>
+              <button class="btn btn-accent" type="button" id="algo-rand-btn">RANDOMIZE</button>
+              <span id="algo-status-text" class="card-header-meta">READY</span>
+            </div>
+            <div id="algo-steps-log" class="algo-log"></div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 13. AI RECONSTRUCTION CENTER      -->
+        <!-- ================================= -->
+        <section id="view-ai-reconstruction" class="workspace-view" data-title="AI RECONSTRUCTION">
+          <div class="view-header">
+            <div>
+              <h1>AI RECONSTRUCTION</h1>
+              <p class="view-subtitle">Central Pipeline &amp; Model Adapter &bull; Siap dihubungkan ke API AI Anda</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" type="button" id="ai-run-pipeline-btn">RUN PIPELINE</button>
+            </div>
+          </div>
+
+          <article class="glass-card">
+            <div class="pipeline-flow" id="ai-pipeline-flow">
+              <div class="pflow-node" data-stage="0">INPUT</div>
+              <div class="pflow-arrow">&rarr;</div>
+              <div class="pflow-node" data-stage="1">FEATURE EXTRACTION</div>
+              <div class="pflow-arrow">&rarr;</div>
+              <div class="pflow-node" data-stage="2">GEOMETRY</div>
+              <div class="pflow-arrow">&rarr;</div>
+              <div class="pflow-node" data-stage="3">MOTION</div>
+              <div class="pflow-arrow">&rarr;</div>
+              <div class="pflow-node" data-stage="4">AI</div>
+              <div class="pflow-arrow">&rarr;</div>
+              <div class="pflow-node" data-stage="5">RECONSTRUCTION</div>
+              <div class="pflow-arrow">&rarr;</div>
+              <div class="pflow-node" data-stage="6">RESULT</div>
+            </div>
+          </article>
+
+          <!-- RESULT CENTER -->
+          <article class="glass-card">
+            <div class="card-header">
+              <h2>ANALYSIS RESULT</h2>
+              <span class="badge badge-sim">SIMULATION ENGINE</span>
+            </div>
+            <div class="result-grid">
+              <div class="res-item"><span>Analysis ID</span><strong id="res-id">AOK-SIM-0001</strong></div>
+              <div class="res-item"><span>File</span><strong id="res-file">simulation_stream.virtual</strong></div>
+              <div class="res-item"><span>Duration</span><strong id="res-dur">8.00 s</strong></div>
+              <div class="res-item"><span>Frames</span><strong id="res-frames">240</strong></div>
+              <div class="res-item"><span>FPS</span><strong id="res-fps">30</strong></div>
+              <div class="res-item"><span>Objects</span><strong id="res-objects">1</strong></div>
+              <div class="res-item"><span>Landmarks</span><strong id="res-landmarks">21</strong></div>
+              <div class="res-item"><span>Motion Events</span><strong id="res-events">0</strong></div>
+              <div class="res-item"><span>Average Speed</span><strong id="res-avg-speed">0.0 px/s</strong></div>
+              <div class="res-item"><span>Maximum Speed</span><strong id="res-max-speed">0.0 px/s</strong></div>
+              <div class="res-item"><span>Average Confidence</span><strong id="res-avg-conf">0.0%</strong></div>
+              <div class="res-item"><span>Processing Time</span><strong id="res-proc">0.0 ms</strong></div>
+              <div class="res-item full"><span>Prediction</span><strong id="res-prediction">Mathematical extrapolation pending simulation.</strong></div>
+              <div class="res-item full"><span>AI Interpretation</span><strong id="res-ai-interp">AI ENGINE NOT CONNECTED &mdash; RUNNING SIMULATION MODE.</strong></div>
+              <div class="res-item full"><span>Limitations</span><strong id="res-limits">Hasil menggunakan kalkulasi matematika dan simulasi lokal, bukan inferensi model AI nyata.</strong></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 14. ANALYSIS HISTORY              -->
+        <!-- ================================= -->
+        <section id="view-history" class="workspace-view" data-title="ANALYSIS HISTORY">
+          <div class="view-header">
+            <div>
+              <h1>ANALYSIS HISTORY</h1>
+              <p class="view-subtitle">LocalStorage Persistent Records</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-danger-outline" type="button" id="history-clear-btn">CLEAR HISTORY</button>
+            </div>
+          </div>
+
+          <article class="glass-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>SIMULATION ID</th>
+                    <th>TYPE</th>
+                    <th>FILENAME</th>
+                    <th>TIMESTAMP</th>
+                    <th>CONFIDENCE</th>
+                    <th>RESULT</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================= -->
+        <!-- 15. SETTINGS                      -->
+        <!-- ================================= -->
+        <section id="view-settings" class="workspace-view" data-title="SETTINGS">
+          <div class="view-header">
+            <div>
+              <h1>SYSTEM SETTINGS</h1>
+              <p class="view-subtitle">Simulation Engine, Visual Layer &amp; AI Adapter Configuration</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="glass-card">
+              <div class="card-header"><h2>ENGINE &amp; VISUALIZATION</h2></div>
+              <div class="settings-list">
+                <label class="setting-row"><span>Simulation Mode</span><input type="checkbox" id="set-sim-mode" checked /></label>
+                <label class="setting-row"><span>AI Mode (Adapter)</span><input type="checkbox" id="set-ai-mode" /></label>
+                <label class="setting-row"><span>Tracking Sensitivity</span><input type="range" id="set-sensitivity" min="1" max="10" value="7" /></label>
+                <label class="setting-row"><span>Confidence Threshold</span><input type="range" id="set-conf-threshold" min="50" max="99" value="80" /></label>
+                <label class="setting-row"><span>Frame Rate</span>
+                  <select id="set-fps" class="ctrl-select">
+                    <option value="15">15 FPS</option>
+                    <option value="30" selected>30 FPS</option>
+                    <option value="60">60 FPS</option>
+                  </select>
+                </label>
+                <label class="setting-row"><span>Visualization Quality</span>
+                  <select id="set-quality" class="ctrl-select">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high" selected>High</option>
+                  </select>
+                </label>
+                <label class="setting-row"><span>Grid</span><input type="checkbox" id="set-grid" checked /></label>
+                <label class="setting-row"><span>Particles</span><input type="checkbox" id="set-particles" checked /></label>
+                <label class="setting-row"><span>Glow</span><input type="checkbox" id="set-glow" checked /></label>
+                <label class="setting-row"><span>Animations</span><input type="checkbox" id="set-animations" checked /></label>
+                <label class="setting-row"><span>Dark Mode</span><input type="checkbox" id="set-dark-mode" checked /></label>
+                <label class="setting-row"><span>Reduced Motion</span><input type="checkbox" id="set-reduced-motion" /></label>
+              </div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2>AI API ADAPTER PLACEHOLDER</h2></div>
+              <p class="panel-note">Masukkan konfigurasi API/model Anda secara manual nanti di sini atau pada objek <code>API_CONFIG</code> di <code>script.js</code>.</p>
+              <div class="form-stack">
+                <label>Endpoint URL <input type="url" id="api-endpoint-input" class="ctrl-input" placeholder="https://your-model-endpoint.example/v1/analyze" /></label>
+                <label>Model Name <input type="text" id="api-model-input" class="ctrl-input" placeholder="custom-vision-model" /></label>
+                <label>API Key (Local Only) <input type="password" id="api-key-input" class="ctrl-input" placeholder="INSERT AI API KEY LATER" autocomplete="off" /></label>
+                <div class="control-bar">
+                  <button class="btn btn-primary" type="button" id="api-save-btn">SAVE CONFIG</button>
+                  <button class="btn" type="button" id="api-test-btn">TEST ADAPTER</button>
+                  <button class="btn btn-ghost" type="button" id="settings-reset-btn">RESET DEFAULTS</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================= -->
+  <!-- MOBILE BOTTOM NAVIGATION       -->
+  <!-- ============================= -->
+  <nav class="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
+    <button type="button" data-view="dashboard" class="mb-btn active">Dashboard</button>
+    <button type="button" data-view="hand-tracking" class="mb-btn">Hand</button>
+    <button type="button" data-view="lip-motion" class="mb-btn">Lip</button>
+    <button type="button" data-view="prediction-lab" class="mb-btn">Lab</button>
+    <button type="button" data-view="settings" class="mb-btn">Settings</button>
+  </nav>
+
+  <!-- ============================= -->
+  <!-- COMMAND PALETTE (CTRL + K)     -->
+  <!-- ============================= -->
+  <div id="command-palette" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="palette-box glass-card">
+      <input id="palette-input" type="text" placeholder="Ketik perintah... (Open Hand Tracking, Start Simulation, ...)" autocomplete="off" />
+      <div id="palette-list" class="palette-list"></div>
+      <div class="palette-hint">ESC untuk tutup &bull; ENTER untuk jalankan</div>
+    </div>
+  </div>
+
+  <!-- ============================= -->
+  <!-- TOAST NOTIFICATION CONTAINER   -->
+  <!-- ============================= -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
